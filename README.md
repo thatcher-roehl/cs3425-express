@@ -6,3 +6,5 @@ Requires the Phase 1B tables, data and procedures (createTable.sql, createPSM.sq
   `lib/auth.js` hashing, CSRF, role checks; `views/` EJS templates.
 - Customer: `/`  Employee: `/employee/login`
 - Passwords: SHA-256 hex. Employees must reset a temporary password on first login (`must_reset_pw`).
+
+If testing this, use the classdb database 'antmarti'.
