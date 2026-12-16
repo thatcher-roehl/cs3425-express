@@ -1,0 +1,17 @@
+<%- include('../partials/header', { title: title }); -%>
+
+<h1>Set your new password</h1>
+<p class="hint">This is your first login. Please replace the temporary password you received.</p>
+
+<form class="box" method="POST" action="/employee/reset-password">
+  <%- include('../partials/csrf') %>
+  <label>New password (at least 8 characters)
+    <input type="password" name="password" minlength="8" maxlength="100" required autocomplete="new-password">
+  </label>
+  <label>Confirm new password
+    <input type="password" name="confirm" minlength="8" maxlength="100" required autocomplete="new-password">
+  </label>
+  <button type="submit">Set password</button>
+</form>
+
+<%- include('../partials/footer'); -%>

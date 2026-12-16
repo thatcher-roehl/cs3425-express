@@ -1,0 +1,52 @@
+<%- include('partials/header', { title: title }); -%>
+
+<h1>Shop by category</h1>
+
+<form class="inline" method="GET" action="/">
+  <label for="category">Category</label>
+  <select id="category" name="category">
+    <option value="">-- choose a category --</option>
+    <% categories.forEach(c => { %>
+      <option value="<%= c.cat_name %>" <%= c.cat_name === selected ? 'selected' : '' %>><%= c.cat_name %></option>
+    <% }); %>
+  </select>
+  <button type="submit">Show products</button>
+</form>
+
+<% if (!user) { %>
+  <p class="hint"><a href="/login">Log in</a> to add products to your cart.</p>
+<% } %>
+
+<% if (products) { %>
+  <% if (products.length === 0) { %>
+    <p class="hint">There are no products in this category right now.</p>
+  <% } else { %>
+    <table>
+      <tr>
+        <th>Product</th><th>Description</th><th class="num">Price</th><th class="num">In stock</th>
+        <% if (user && user.role === 'customer') { %><th>Add to cart</th><% } %>
+      </tr>
+      <% products.forEach(p => { %>
+        <tr>
+          <td><%= p.name %></td>
+          <td><%= p.p_desc %></td>
+          <td class="num"><%= money(p.price) %></td>
+          <td class="num"><%= p.act_stock %></td>
+          <% if (user && user.role === 'customer') { %>
+            <td>
+              <form class="inline" method="POST" action="/cart/add">
+                <%- include('partials/csrf') %>
+                <input type="hidden" name="p_id" value="<%= p.p_id %>">
+                <input type="hidden" name="category" value="<%= selected %>">
+                <input type="number" name="qty" value="1" min="1" max="1000" required aria-label="Quantity of <%= p.name %>">
+                <button class="small" type="submit">Add to cart</button>
+              </form>
+            </td>
+          <% } %>
+        </tr>
+      <% }); %>
+    </table>
+  <% } %>
+<% } %>
+
+<%- include('partials/footer'); -%>

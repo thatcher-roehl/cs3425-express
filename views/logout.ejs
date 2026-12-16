@@ -1,0 +1,12 @@
+<%- include('partials/header', { title: title }); -%>
+
+<h1>Log out</h1>
+<p>Do you really want to log out?</p>
+
+<form class="box" method="POST" action="/logout">
+  <%- include('partials/csrf') %>
+  <button type="submit">Log out</button>
+  <a class="button secondary" href="<%= user && user.role === 'employee' ? '/employee' : '/' %>">Stay logged in</a>
+</form>
+
+<%- include('partials/footer'); -%>

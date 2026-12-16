@@ -1,37 +1,36 @@
 import mysql from 'mysql2/promise';
 
-// check for missing environment variables
-const missingConfiguration = ['USERNAME', 'PASSWORD']
-  .filter((name) => !process.env[name]);
+// Credentials come from .env (never hardcoded). DB_USER / DB_PASSWORD are preferred;
+// USERNAME / PASSWORD still work (the names used by the course template).
+// Note: on Windows the OS already defines USERNAME, and `--env-file` does not
+// override variables that already exist, so prefer DB_USER there.
+const user = process.env.DB_USER || process.env.USERNAME;
+const password = process.env.DB_PASSWORD || process.env.PASSWORD;
+const database = process.env.DB_NAME || user;
+const host = process.env.DB_HOST || 'classdb.it.mtu.edu';
+const port = Number(process.env.DB_PORT || 3306);
 
-if (missingConfiguration.length > 0) {
+if (!user || !password) {
   throw new Error(
-    `Missing database configuration: ${missingConfiguration.join(', ')}. ` +
+    'Missing database configuration (DB_USER/DB_PASSWORD or USERNAME/PASSWORD). ' +
     'Copy .env.example to .env and provide your classdb credentials.'
   );
 }
 
-// create and export reusable database connection
-let pool;
-try {
-  pool = mysql.createPool({
-    host: 'classdb.it.mtu.edu',
-    database: process.env.USERNAME,
-    user: process.env.USERNAME,
-    password: process.env.PASSWORD,
-    connectionLimit: 3,
-    waitForConnections: true,
-  });
-} catch (err) {
-  console.error('Unable to connect to the database.');
-  console.error('Check USERNAME and PASSWORD in .env, then try again.\n');
-  console.error(`Database error: ${err.message}`);
-  process.exitCode = 1;
-  throw new Error('Database startup failed.');
-}
+export const connectionConfig = {
+  host,
+  port,
+  database,
+  user,
+  password,
+  ssl: process.env.DB_SSL === 'false' ? undefined : { rejectUnauthorized: false },
+  dateStrings: true, // return DATETIME as 'YYYY-MM-DD HH:MM:SS' strings (no timezone surprises)
+};
 
-pool.on('error', (err) => {
-  console.error('Database pool error:', err);
+const pool = mysql.createPool({
+  ...connectionConfig,
+  connectionLimit: 5,
+  waitForConnections: true,
 });
 
 pool.on('connection', (conn) => {

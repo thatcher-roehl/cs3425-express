@@ -1,0 +1,46 @@
+<%- include('partials/header', { title: title }); -%>
+
+<h1>Your shopping cart</h1>
+
+<% if (items.length === 0) { %>
+  <p>Your cart is empty.</p>
+  <p><a class="button" href="/">Start shopping</a></p>
+<% } else { %>
+  <table>
+    <tr><th>Product</th><th class="num">Price</th><th>Quantity</th><th class="num">Subtotal</th><th></th></tr>
+    <% items.forEach(it => { %>
+      <tr>
+        <td>
+          <%= it.name %>
+          <% if (it.problem) { %><span class="warn"><%= it.problem %></span><% } %>
+        </td>
+        <td class="num"><%= money(it.price) %></td>
+        <td>
+          <form class="inline" method="POST" action="/cart/update">
+            <%- include('partials/csrf') %>
+            <input type="hidden" name="p_id" value="<%= it.p_id %>">
+            <input type="number" name="qty" value="<%= it.qty %>" min="1" max="1000" required aria-label="Quantity of <%= it.name %>">
+            <button class="small" type="submit">Update</button>
+          </form>
+        </td>
+        <td class="num"><%= money(it.subtotal) %></td>
+        <td>
+          <form class="inline" method="POST" action="/cart/remove">
+            <%- include('partials/csrf') %>
+            <input type="hidden" name="p_id" value="<%= it.p_id %>">
+            <button class="small secondary" type="submit">Remove</button>
+          </form>
+        </td>
+      </tr>
+    <% }); %>
+    <tr class="total"><td colspan="3">Total (prices are final at checkout)</td><td class="num"><%= money(total) %></td><td></td></tr>
+  </table>
+
+  <form class="inline" method="POST" action="/cart/checkout">
+    <%- include('partials/csrf') %>
+    <button type="submit">Check out</button>
+    <a class="button secondary" href="/">Continue shopping</a>
+  </form>
+<% } %>
+
+<%- include('partials/footer'); -%>

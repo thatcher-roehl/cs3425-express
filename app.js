@@ -5,6 +5,7 @@ import logger from 'morgan';
 
 import router from './router.js';
 import pool from './db.js';
+import { csrfProtection, loadFlash, loadCartCount } from './lib/auth.js';
 
 const app = express();
 
@@ -35,6 +36,21 @@ app.use((req, res, next) => {
 // everything in public/ can be accessed by a client directly through the URL, e.g. /stylesheets/style.css
 app.use(express.static('./public'));
 
+// small helpers available in every template
+app.locals.money = (v) => '$' + Number(v).toFixed(2);
+app.locals.signed = (n) => (n > 0 ? '+' : '') + n;
+app.locals.pct = (n) => (n === null || n === undefined ? '\u2014' : (n > 0 ? '+' : '') + n.toFixed(1) + '%');
+
+// dynamic pages are per-user: never let the browser cache them (back button after logout)
+app.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
+app.use(csrfProtection); // token in every form; checked on every POST
+app.use(loadFlash);      // one-time messages (res.locals.flash)
+app.use(loadCartCount);  // cart badge for logged-in customers
+
 // mount router
 app.use('/', router);
 
@@ -46,8 +62,14 @@ app.use((req, res, next) => {
 // error handler
 app.use((err, req, res, next) => {
   console.error('Error:', err.message);
-  res.status(err.status || 500);
-  res.render('error', { error: err });
+  const status = err.status || 500;
+  res.status(status);
+  res.render('error', {
+    title: 'Error',
+    status,
+    // only expose messages we chose on purpose (4xx); hide internals of 5xx errors
+    message: status < 500 ? err.message : 'Something went wrong on our side. Please try again.',
+  });
 });
 
 // start the server

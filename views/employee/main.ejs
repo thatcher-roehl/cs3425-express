@@ -1,0 +1,104 @@
+<%- include('../partials/header', { title: title }); -%>
+
+<h1>Employee main page</h1>
+
+<h2>Products</h2>
+<p class="hint">Select a product to change its price, restock it, or view its history.</p>
+
+<table>
+  <tr>
+    <th>ID</th><th>Product</th><th>Category</th><th class="num">Price</th>
+    <th class="num">Stock</th><th class="num">Threshold</th><th>Status</th><th></th>
+  </tr>
+  <% products.forEach(p => { %>
+    <tr class="<%= selected && selected.p_id === p.p_id ? 'selected' : '' %>">
+      <td><%= p.p_id %></td>
+      <td><%= p.name %></td>
+      <td><%= p.cat_name %></td>
+      <td class="num"><%= money(p.price) %></td>
+      <td class="num"><%= p.act_stock %><% if (p.act_stock < p.threshold) { %><span class="warn">low</span><% } %></td>
+      <td class="num"><%= p.threshold %></td>
+      <td><%= p.discontinued ? 'discontinued' : 'active' %></td>
+      <td><a href="/employee?p=<%= p.p_id %>">Select</a></td>
+    </tr>
+  <% }); %>
+</table>
+
+<% if (selected) { %>
+  <h2><%= selected.name %> (product <%= selected.p_id %>)</h2>
+
+  <div class="cols">
+    <form class="box" method="POST" action="/employee/price">
+      <%- include('../partials/csrf') %>
+      <input type="hidden" name="p_id" value="<%= selected.p_id %>">
+      <h3>Change price</h3>
+      <label>New price ($)
+        <input type="number" name="price" step="0.01" min="0" value="<%= Number(selected.price).toFixed(2) %>" required>
+      </label>
+      <button type="submit">Save price</button>
+    </form>
+
+    <form class="box" method="POST" action="/employee/restock">
+      <%- include('../partials/csrf') %>
+      <input type="hidden" name="p_id" value="<%= selected.p_id %>">
+      <h3>Restock</h3>
+      <label>New stock quantity (now <%= selected.act_stock %>)
+        <input type="number" name="stock" step="1" min="0" value="<%= selected.act_stock %>" required>
+      </label>
+      <button type="submit">Save stock</button>
+    </form>
+  </div>
+
+  <h3>Stock history</h3>
+  <table>
+    <tr><th>When</th><th>Action</th><th class="num">Old stock</th><th class="num">New stock</th><th class="num">Change</th><th>By</th><th>Order</th></tr>
+    <% stockHistory.forEach(h => { %>
+      <tr>
+        <td><%= h.changed_at %></td>
+        <td><%= h.action_type %></td>
+        <td class="num"><%= h.old_stock === null ? '—' : h.old_stock %></td>
+        <td class="num"><%= h.new_stock %></td>
+        <td class="num"><%= signed(h.change) %></td>
+        <td><%= h.emp_name ? h.emp_name + ' (employee)' : h.cust_name + ' (customer)' %></td>
+        <td><%= h.o_id || '' %></td>
+      </tr>
+    <% }); %>
+  </table>
+
+  <h3>Price history</h3>
+  <table>
+    <tr><th>When</th><th>Action</th><th class="num">Old price</th><th class="num">New price</th><th class="num">Change</th><th>By</th></tr>
+    <% priceHistory.forEach(h => { %>
+      <tr>
+        <td><%= h.changed_at %></td>
+        <td><%= h.action_type %></td>
+        <td class="num"><%= h.old_price === null ? '—' : money(h.old_price) %></td>
+        <td class="num"><%= money(h.new_price) %></td>
+        <td class="num"><%= pct(h.pct) %></td>
+        <td><%= h.emp_name %></td>
+      </tr>
+    <% }); %>
+  </table>
+<% } %>
+
+<h2>Add a new product (optional)</h2>
+<form class="box" method="POST" action="/employee/products">
+  <%- include('../partials/csrf') %>
+  <label>Name <input type="text" name="name" value="<%= form.name || '' %>" maxlength="50" required></label>
+  <label>Description <input type="text" name="desc" value="<%= form.desc || '' %>" maxlength="256"></label>
+  <label>Category
+    <select name="cat_name" required>
+      <option value="">-- choose a category --</option>
+      <% categories.forEach(c => { %>
+        <option value="<%= c.cat_name %>" <%= form.catName === c.cat_name ? 'selected' : '' %>><%= c.cat_name %></option>
+      <% }); %>
+    </select>
+  </label>
+  <label>Price ($) <input type="number" name="price" step="0.01" min="0" value="<%= form.price || '' %>" required></label>
+  <label>Low-stock threshold <input type="number" name="threshold" step="1" min="0" value="<%= form.threshold || '' %>" required></label>
+  <label>Starting stock <input type="number" name="stock" step="1" min="0" value="<%= form.stock || '' %>" required></label>
+  <label>Image file name <input type="text" name="img_name" value="<%= form.imgName || '' %>" maxlength="100"></label>
+  <button type="submit">Add product</button>
+</form>
+
+<%- include('../partials/footer'); -%>

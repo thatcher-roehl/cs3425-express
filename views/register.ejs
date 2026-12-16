@@ -1,0 +1,32 @@
+<%- include('partials/header', { title: title }); -%>
+
+<h1>Create an account</h1>
+
+<form class="box" method="POST" action="/register">
+  <%- include('partials/csrf') %>
+  <label>Username
+    <input type="text" name="username" value="<%= form.username || '' %>" maxlength="30" required autocomplete="username">
+  </label>
+  <label>Password (at least 8 characters)
+    <input type="password" name="password" minlength="8" maxlength="100" required autocomplete="new-password">
+  </label>
+  <label>Confirm password
+    <input type="password" name="confirm" minlength="8" maxlength="100" required autocomplete="new-password">
+  </label>
+  <label>First name
+    <input type="text" name="fname" value="<%= form.fname || '' %>" maxlength="30" required>
+  </label>
+  <label>Last name
+    <input type="text" name="lname" value="<%= form.lname || '' %>" maxlength="30" required>
+  </label>
+  <label>Email
+    <input type="email" name="email" value="<%= form.email || '' %>" maxlength="100" required>
+  </label>
+  <label>Shipping address
+    <input type="text" name="address" value="<%= form.address || '' %>" maxlength="256" required>
+  </label>
+  <button type="submit">Register</button>
+  <a class="button secondary" href="/">Cancel</a>
+</form>
+
+<%- include('partials/footer'); -%>

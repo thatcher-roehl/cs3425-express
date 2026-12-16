@@ -1,0 +1,27 @@
+<%- include('partials/header', { title: title }); -%>
+
+<h1>My orders</h1>
+
+<% if (orders.length === 0) { %>
+  <p>You have not placed any orders yet. <a href="/">Start shopping</a>.</p>
+<% } %>
+
+<% orders.forEach(o => { %>
+  <details class="order" <%= o.o_id === openId ? 'open' : '' %>>
+    <summary>Order #<%= o.o_id %> &middot; <%= o.o_date %> &middot; <%= o.status %> &middot; total <%= money(o.total) %></summary>
+    <table>
+      <tr><th>Product ID</th><th>Product</th><th class="num">Price at order</th><th class="num">Quantity</th><th class="num">Subtotal</th></tr>
+      <% o.items.forEach(it => { %>
+        <tr>
+          <td><%= it.p_id %></td>
+          <td><%= it.name %></td>
+          <td class="num"><%= money(it.price_at_order) %></td>
+          <td class="num"><%= it.qty %></td>
+          <td class="num"><%= money(Number(it.price_at_order) * it.qty) %></td>
+        </tr>
+      <% }); %>
+    </table>
+  </details>
+<% }); %>
+
+<%- include('partials/footer'); -%>
