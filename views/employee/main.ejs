@@ -81,7 +81,7 @@
   </table>
 <% } %>
 
-<h2>Add a new product (optional)</h2>
+<h2>Add a new product</h2>
 <form class="box" method="POST" action="/employee/products">
   <%- include('../partials/csrf') %>
   <label>Name <input type="text" name="name" value="<%= form.name || '' %>" maxlength="50" required></label>
