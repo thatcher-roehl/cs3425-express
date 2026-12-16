@@ -53,40 +53,6 @@
         <tr><td>Employee 124</td><td><code>tjones</code> / <code>temp123</code></td><td>first-login reset (demo once!)</td></tr>
       </table>
       <p class="hint">Reset everything between rehearsals with the <b>Reset data</b> button at the top (same as re-running <code>insertdata.sql</code>).</p>
-
-      <h2>Script (about 10 min)</h2>
-      <h3>Customer</h3>
-      <ol class="steps">
-        <li><label class="chk"><input type="checkbox"><span><b>Browse before login</b> <span class="pts">5</span><br>Shop &rarr; pick <i>clothing</i> &rarr; Show products. No add-to-cart, just a login hint.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Register</b> <span class="pts">10</span><br>Register &rarr; valid form &rarr; submit. Show new row + hash in <a href="#customers">customers</a>. Open Register again &rarr; Cancel.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Login, logout, change password</b> <span class="pts">15</span><br>Log in as the new user &rarr; Logout &rarr; confirm &rarr; log in &rarr; Change password &rarr; log in with the new one.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>View orders</b> <span class="pts">10</span><br>Log in as <code>drgnball</code> &rarr; My orders &rarr; expand one: product id, name, price at order, qty.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Browse after login</b> <span class="pts">5</span><br>Pick a category: quantity box + Add to cart appear.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Add 3 items</b> <span class="pts">10</span><br>Add three products, then open Cart.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>View cart</b> <span class="pts">10</span><br>Name, price, quantity, subtotal, total. Compare with <a href="#cart">carts</a>.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Remove item</b> <span class="pts">10</span><br>Remove &rarr; gone from the page; refresh <a href="#cart">carts</a> to show it is gone from the DB.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Update quantity</b> <span class="pts">10</span><br>Change qty &rarr; Update &rarr; refresh <a href="#cart">carts</a>.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Checkout: verify stock</b> <span class="pts">10</span><br>Set one item above its stock (e.g. 100 hats, stock 11) &rarr; Check out. Error + flagged row. Refresh <a href="#orders">orders</a>: nothing new, <a href="#products">stock</a> unchanged.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Checkout: update stock</b> <span class="pts">5</span><br>Fix the quantity &rarr; Check out. Refresh <a href="#products">products</a> (stock down) and <a href="#history">history</a> (rows with c_id + o_id).</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Order + items created</b> <span class="pts">15</span><br>Show the new row in <a href="#orders">orders</a> and its rows in <a href="#items">order items</a>.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Order number shown</b> <span class="pts">5</span><br>The green &ldquo;Your order number is N&rdquo; message on My orders.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Usability</b> <span class="pts">10</span><br>Menu &rarr; Cart &rarr; Shop &rarr; main page, using only the nav bar.</span></label></li>
-      </ol>
-      <h3>Employee</h3>
-      <ol class="steps">
-        <li><label class="chk"><input type="checkbox"><span><b>Login + forced reset</b> <span class="pts">10</span><br><code>tjones</code> / <code>temp123</code> &rarr; Set new password &rarr; log in again. Show <a href="#employees">employees</a>: must_reset_pw 1 &rarr; 0.</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Change price + restock</b> <span class="pts">20</span><br>Select <i>oranges</i> &rarr; Save price &rarr; Save stock. Refresh <a href="#products">products</a> and <a href="#history">history</a> (emp_id 124).</span></label></li>
-        <li><label class="chk"><input type="checkbox"><span><b>Stock + price history</b> <span class="pts">20</span><br>Scroll down: stock history (customers + employees, order #) and price history with % change.</span></label></li>
-      </ol>
-
-      <h2>If asked&hellip;</h2>
-      <ul>
-        <li><b>Transactions:</b> <code>checkout</code>, <code>update_product</code>, <code>insert_product</code> procedures: start transaction, commit, exit handler rolls back.</li>
-        <li><b>SQL injection:</b> <code>db.execute</code> with <code>?</code> placeholders everywhere (<code>services/store.js</code>).</li>
-        <li><b>Passwords:</b> SHA-256 hex via Node <code>crypto</code> (<code>lib/auth.js</code>).</li>
-        <li><b>Forced reset:</b> <code>employee.must_reset_pw</code> copied into session; <code>requireEmployeeReady</code> redirects.</li>
-        <li><b>Roles:</b> <code>requireCustomer</code> / <code>requireEmployee</code> in <code>router.js</code>.</li>
-      </ul>
     </div>
 
     <div>
